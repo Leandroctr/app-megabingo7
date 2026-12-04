@@ -1,19 +1,23 @@
 import type { MetadataRoute } from "next";
 import { getAppSettings } from "@/lib/app-settings.server";
+import { identityColor, publicImageUrl } from "@/lib/pwa-identity";
+import { fallbackIcons } from "@/lib/pwa-icon-assets";
 
 export const dynamic = "force-dynamic";
 
-function getMimeType(url: string): string {
-  if (url.endsWith(".png")) return "image/png";
-  if (url.endsWith(".webp")) return "image/webp";
-  return "image/svg+xml";
+function getMimeType(url: string): string | undefined {
+  const path = url.split(/[?#]/, 1)[0].toLowerCase();
+  if (path.endsWith(".png")) return "image/png";
+  if (path.endsWith(".webp")) return "image/webp";
+  if (/\.jpe?g$/.test(path)) return "image/jpeg";
+  if (path.endsWith(".svg")) return "image/svg+xml";
 }
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const settings = await getAppSettings();
 
-  const icon192Src = settings.icon192Url || "/icons/icon-192.svg";
-  const icon512Src = settings.icon512Url || "/icons/icon-512.svg";
+  const icon192Src = publicImageUrl(settings.icon192Url) || fallbackIcons.icon192;
+  const icon512Src = publicImageUrl(settings.icon512Url) || fallbackIcons.icon512;
 
   return {
     name: settings.appName,
@@ -23,8 +27,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: settings.backgroundColor,
-    theme_color: settings.themeColor,
+    background_color: identityColor(settings.backgroundColor, "#f6f7fb"),
+    theme_color: identityColor(settings.themeColor, "#101828"),
     icons: [
       {
         src: icon192Src,

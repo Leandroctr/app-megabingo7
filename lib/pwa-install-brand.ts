@@ -23,3 +23,6 @@ export const installBrandByDomain: Readonly<Record<string, Partial<Omit<InstallB
     instructionsBackground: "#eef6fc",
   },
 };
+
+// Keep the independently approved Central icon for the existing installation artwork.
+export const publishedCentralIconSetting = "https://myivwdbnpbuooncehwds.supabase.co/storage/v1/object/public/app-assets/icon512/1795539248342-def61980-91cf-48b7-8e87-22dd492982b1-megabingo7-icon-192.png";

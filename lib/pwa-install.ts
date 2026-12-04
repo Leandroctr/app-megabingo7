@@ -66,3 +66,19 @@ export function getReadableTextColor(backgroundColor: string): "#ffffff" | "#111
 
   return luminance > 160 ? "#111827" : "#ffffff";
 }
+
+export type InstallBrand = {
+  name: string;
+  logoUrl?: string;
+  iconUrl?: string;
+  installUrl?: string;
+  themeColor: string;
+  backgroundColor: string;
+  actionBackground?: string;
+  actionInsetShadow?: string;
+  actionTextColor?: string;
+  instructionsBackground?: string;
+  stepBackground?: string;
+  stepTileBackground?: string;
+  stepTileShadow?: string;
+};

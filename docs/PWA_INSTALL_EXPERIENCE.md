@@ -290,3 +290,7 @@ O worker principal v4 preserva os escopos, filtros, exclusões de admin/API e CS
 O cache `megabingo7-offline-v4` fica fora do prefixo limpo pelo worker v3. Durante a atualização, o HTML novo tenta o PNG transparente da marca e, se ele falhar, tenta o ícone local de 512 px. O worker anterior não prepara os ícones. Quando as duas URLs estiverem indisponíveis, o Splash usa uma miniatura do logotipo oficial incluída no bundle. Se faltar um recurso essencial, o worker novo interrompe a instalação e preserva o controlador ativo e o último fallback válido.
 
 Para rollback, use o deployment de Production que corresponde ao baseline `c161f9774cb4381d52454a78110152147b3c8c76`. Teste o retorno no mesmo perfil, com o cache e a inscrição VIP preservados.
+
+## White Label V2.3
+
+A candidata usa a arquitetura integrada da base df31c62b0351015f5f4855b4ef921475df908a81. A identidade visual é separada dos settings que habilitam a navegação comercial. O Splash usa contingência local e o manifest preserva a identidade de instalação. O worker v5 usa megabingo7-offline-v5 e preserva o namespace de rollback megabingo7-offline-v4. Os escopos de OneSignal seguem o deployment atual. A homologação neste Preview contempla apenas a sua própria origem.

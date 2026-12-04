@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const scriptSources = "'self' 'unsafe-inline' https://cdn.onesignal.com";
-const offlineDocumentPath = "/pwa-offline";
+const offlineDocumentPath = "/pwa-offline-v5";
 const oneSignalAppIdPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -55,6 +55,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/",
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
+          { key: "CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         source: offlineDocumentPath,
         headers: [
           { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
@@ -67,8 +78,6 @@ const nextConfig: NextConfig = {
     if (appId?.length === 36 && oneSignalAppIdPattern.test(appId)) {
       const jsonpSource = `https://api.onesignal.com/sync/${appId}/web`;
       rules.push(
-        // Next.js manages Vary for this page. Keep shared caches from mixing its two policies.
-        { source: "/", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
         {
           source: "/",
           has: [

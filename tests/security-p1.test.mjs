@@ -132,13 +132,13 @@ test("M-2 adds only the configured JSONP script to root HTML requests", async ()
   const rules = await headersForBuildAppId(appId);
   assert.deepEqual(rules.slice(0, baseline.length), baseline);
   const rootRules = rules.slice(baseline.length);
-  assert.equal(rootRules.length, 2);
-  assert.deepEqual(rootRules[0], {
+  assert.equal(rootRules.length, 1);
+  assert.deepEqual(baseline.find((rule) => rule.source === "/"), {
     source: "/",
     headers: [{ key: "Cache-Control", value: "private, no-store" }],
   });
 
-  const document = rootRules[1];
+  const document = rootRules[0];
   assert.equal(document.source, "/");
   assert.equal(document.has.length, 1);
   assert.equal(document.has[0].type, "header");
@@ -177,9 +177,9 @@ test("M-2 keeps the baseline with missing or invalid build configuration", async
 
 test("offline documents have a dedicated same-origin URL and CDN no-store", async () => {
   const rules = await headersForBuildAppId("123e4567-e89b-42d3-a456-426614174000");
-  assert.deepEqual(await nextConfig.rewrites(), [{ source: "/pwa-offline", destination: "/" }]);
-  assert.deepEqual(rules.filter((rule) => rule.source === "/pwa-offline"), [{
-    source: "/pwa-offline",
+  assert.deepEqual(await nextConfig.rewrites(), [{ source: "/pwa-offline-v5", destination: "/" }]);
+  assert.deepEqual(rules.filter((rule) => rule.source === "/pwa-offline-v5"), [{
+    source: "/pwa-offline-v5",
     headers: [
       { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
       { key: "CDN-Cache-Control", value: "no-store" },
