@@ -3,12 +3,10 @@
 import Image from "next/image";
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import type { AppSettings } from "@/lib/app-settings";
+import { fallbackIcons, splashLogoUrl } from "@/lib/pwa-icon-assets";
+import { identityColor, publicImageUrl, resolvePwaIdentity } from "@/lib/pwa-identity";
 import { bundledSplashMark } from "@/lib/splash-offline-mark";
 import styles from "./native-splash.module.css";
-
-const fallbackIconUrl = "/icons/megabingo7-icon-512.png";
-
-export const splashLogoUrl = "/pwa/megabingo7-splash-logo.png";
 
 export type SplashIdentity = Pick<AppSettings,
   "appName" | "logoUrl" | "icon512Url" | "splashImageUrl" |
@@ -26,29 +24,12 @@ type NativeSplashProps = {
   children?: ReactNode;
 };
 
-function imageSource(value: string) {
-  const source = value.trim();
-  return /^(?:https:\/\/|\/(?![/\\]))/i.test(source) ? source : "";
-}
-
-function getLogo(identity: SplashIdentity, offline: boolean) {
-  const configured = imageSource(identity.logoUrl);
-  // The historical upload uses the install icon as a logo. Later logo uploads take precedence.
-  if (offline || !configured || configured === identity.icon512Url.trim() ||
-      /(?:\/|-)megabingo7\x2dicon\x2d512\.png(?:[?#]|$)/i.test(configured)) return splashLogoUrl;
-  return configured;
-}
-
-function safeColor(value: string, fallback: string) {
-  return /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value) ? value : fallback;
-}
-
 function SplashMark({ logo, appName }: { logo: string; appName: string }) {
   const [source, setSource] = useState(logo);
-  const isContingency = source === fallbackIconUrl;
+  const isContingency = source === fallbackIcons.icon512;
   const isBundledMark = source === bundledSplashMark;
   const nextSource = isContingency ? bundledSplashMark :
-    source === splashLogoUrl ? fallbackIconUrl : splashLogoUrl;
+    source === splashLogoUrl ? fallbackIcons.icon512 : splashLogoUrl;
   return (
     <div className={styles.mark}>
       <Image
@@ -75,11 +56,11 @@ export function NativeSplash({
   const titleId = useId();
   const Surface = preview ? "div" : "main";
   const Title = preview ? "h3" : "h1";
-  const logo = getLogo(identity, offline);
-  const artwork = offline ? "" : imageSource(identity.splashImageUrl);
+  const logo = offline ? splashLogoUrl : resolvePwaIdentity(identity).logoUrl;
+  const artwork = offline ? "" : publicImageUrl(identity.splashImageUrl);
   const style = {
-    "--splash-theme": safeColor(identity.themeColor, "#00b0fe"),
-    "--splash-background": safeColor(identity.backgroundColor, "#ff0000"),
+    "--splash-theme": identityColor(identity.themeColor, "#00b0fe"),
+    "--splash-background": identityColor(identity.backgroundColor, "#ff0000"),
   } as CSSProperties;
 
   return (
